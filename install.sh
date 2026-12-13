@@ -17,13 +17,20 @@ FILES=(
     "claude/hooks/herdr-pane-title.js:$HOME/.claude/hooks/herdr-pane-title.js"
     "claude/hooks/session-lock.js:$HOME/.claude/hooks/session-lock.js"
     "claude/hooks/write-boundary.js:$HOME/.claude/hooks/write-boundary.js"
+    "claude/hooks/agent-model-gate.js:$HOME/.claude/hooks/agent-model-gate.js"
+    "claude/hooks/declaude-gate.js:$HOME/.claude/hooks/declaude-gate.js"
+    "claude/hooks/pr-gate.js:$HOME/.claude/hooks/pr-gate.js"
+    "claude/hooks/script-delete-guard.js:$HOME/.claude/hooks/script-delete-guard.js"
+    "claude/hooks/session-title.js:$HOME/.claude/hooks/session-title.js"
+    "claude/hooks/shell-delete-guard.js:$HOME/.claude/hooks/shell-delete-guard.js"
+    "claude/declauding-standard.md:$HOME/.claude/declauding-standard.md"
     "codex/AGENTS.md:$HOME/.codex/AGENTS.md"
     "codex/config.toml:$HOME/.codex/config.toml"
     "git/gitconfig:$HOME/.gitconfig"
     "vscode/settings.json:$CODE_USER/settings.json"
     "vscode/keybindings.json:$CODE_USER/keybindings.json"
 )
-VENDORED_SKILLS=(implement understand bro deliver flywheel-review minor review-edit review-noedit)
+VENDORED_SKILLS=(implement understand bro deliver flywheel-review minor review-edit review-noedit daily-summary dry-search incident socratic-tutor)
 
 # Tools first; everything after assumes they exist.
 if ! command -v git >/dev/null; then
@@ -62,6 +69,8 @@ for name in "${VENDORED_SKILLS[@]}"; do
     mkdir -p "$HOME/.claude/skills/$name"
     cp -r "$REPO/claude/skills/$name/." "$HOME/.claude/skills/$name/"
 done
+
+cp -r "$REPO/claude/local-marketplace" "$HOME/.claude/"
 
 # Third-party skills: seed the lock, then reinstall each source repo globally.
 mkdir -p "$HOME/.agents"

@@ -1,0 +1,1 @@
+{ "name": "session-label", "version": "0.1.0", "description": "Names and colours the session from ~/.claude/session-titles/<session_id>.txt" }

@@ -1,0 +1,11 @@
+{
+  "name": "local",
+  "owner": { "name": "local" },
+  "plugins": [
+    {
+      "name": "session-label",
+      "source": "./session-label",
+      "description": "Names and colours the session from ~/.claude/session-titles/<session_id>.txt"
+    }
+  ]
+}

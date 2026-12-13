@@ -18,13 +18,20 @@ $Files = @(
     @{ repo = 'claude\hooks\herdr-pane-title.js'; live = "$HOME\.claude\hooks\herdr-pane-title.js" }
     @{ repo = 'claude\hooks\session-lock.js'; live = "$HOME\.claude\hooks\session-lock.js" }
     @{ repo = 'claude\hooks\write-boundary.js'; live = "$HOME\.claude\hooks\write-boundary.js" }
+    @{ repo = 'claude\hooks\agent-model-gate.js'; live = "$HOME\.claude\hooks\agent-model-gate.js" }
+    @{ repo = 'claude\hooks\declaude-gate.js'; live = "$HOME\.claude\hooks\declaude-gate.js" }
+    @{ repo = 'claude\hooks\pr-gate.js'; live = "$HOME\.claude\hooks\pr-gate.js" }
+    @{ repo = 'claude\hooks\script-delete-guard.js'; live = "$HOME\.claude\hooks\script-delete-guard.js" }
+    @{ repo = 'claude\hooks\session-title.js'; live = "$HOME\.claude\hooks\session-title.js" }
+    @{ repo = 'claude\hooks\shell-delete-guard.js'; live = "$HOME\.claude\hooks\shell-delete-guard.js" }
+    @{ repo = 'claude\declauding-standard.md'; live = "$HOME\.claude\declauding-standard.md" }
     @{ repo = 'codex\AGENTS.md';             live = "$HOME\.codex\AGENTS.md" }
     @{ repo = 'codex\config.toml';            live = "$HOME\.codex\config.toml" }
     @{ repo = 'git\gitconfig';                live = "$HOME\.gitconfig" }
     @{ repo = 'vscode\settings.json';         live = "$CodeUser\settings.json" }
     @{ repo = 'vscode\keybindings.json';      live = "$CodeUser\keybindings.json" }
 )
-$VendoredSkills = @('implement', 'understand', 'bro', 'deliver', 'flywheel-review', 'minor', 'review-edit', 'review-noedit')
+$VendoredSkills = @('implement', 'understand', 'bro', 'deliver', 'flywheel-review', 'minor', 'review-edit', 'review-noedit', 'daily-summary', 'dry-search', 'incident', 'socratic-tutor')
 
 function Copy-Into($source, $target) {
     $dir = Split-Path $target -Parent
@@ -72,6 +79,8 @@ if ($Export) {
         Copy-Item "$HOME\.claude\skills\$name\*" "$Repo\claude\skills\$name\" -Recurse -Force
     }
 
+    Copy-Item "$HOME\.claude\local-marketplace" "$Repo\claude" -Recurse -Force
+
     New-Item -ItemType Directory -Force "$Repo\vscode" | Out-Null
     code --list-extensions | Out-File "$Repo\vscode\extensions.txt" -Encoding utf8
 
@@ -111,6 +120,8 @@ foreach ($name in $VendoredSkills) {
     New-Item -ItemType Directory -Force "$HOME\.claude\skills\$name" | Out-Null
     Copy-Item "$Repo\claude\skills\$name\*" "$HOME\.claude\skills\$name\" -Recurse -Force
 }
+
+Copy-Item "$Repo\claude\local-marketplace" "$HOME\.claude" -Recurse -Force
 
 # Third-party skills: seed the lock, then reinstall each source repo globally.
 Copy-Into "$Repo\agents\skill-lock.json" "$HOME\.agents\.skill-lock.json"
