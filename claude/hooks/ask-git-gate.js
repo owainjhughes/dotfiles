@@ -1,9 +1,10 @@
 // PreToolUse(Bash) hook: protected-branch gate. Feature-branch commits, pushes
-// and PR creation run freely; only writes that land on main/master/develop
+// and PR creation run freely; only writes that land on main/master/develop/staging
 // surface an "ask" prompt (blocked entirely in headless sessions).
 const { execSync } = require('child_process')
+const path = require('path')
 
-const PROTECTED = /^(main|master|develop)$/
+const PROTECTED = /^(main|master|develop|staging)$/
 
 let data = ''
 process.stdin.on('data', (c) => (data += c))
@@ -21,13 +22,20 @@ process.stdin.on('end', () => {
   if (!/\bgit\b[^|;&()]*\b(commit|push)\b/.test(cmd)) return
 
   // A push that names a protected branch is gated regardless of current branch.
-  const namesProtected = /\bgit\b[^|;&()]*\bpush\b[^|;&()]*\b(main|master|develop)\b/.test(cmd)
+  const namesProtected = /\bgit\b[^|;&()]*\bpush\b[^|;&()]*\b(main|master|develop|staging)\b/.test(cmd)
+
+  // `cd <path> && git …` and `git -C <path>` run in a repo that can sit on a different branch than the session's cwd.
+  const pathArg = (m) => m && (m[1] || m[2] || m[3])
+  const cds = [...cmd.matchAll(/\bcd\s+(?:"([^"]+)"|'([^']+)'|([^\s;&|]+))/g)]
+  const cdDir = cds.length ? path.resolve(cwd, pathArg(cds.at(-1))) : cwd
+  const dashC = pathArg(cmd.match(/\bgit\s+-C\s+(?:"([^"]+)"|'([^']+)'|(\S+))/))
+  const repoDir = dashC ? path.resolve(cdDir, dashC) : cdDir
 
   let onProtected = false
   if (!namesProtected) {
     try {
       const branch = execSync('git branch --show-current', {
-        cwd: cwd || undefined,
+        cwd: repoDir || undefined,
         stdio: ['ignore', 'pipe', 'ignore'],
       })
         .toString()
@@ -45,7 +53,7 @@ process.stdin.on('end', () => {
           hookEventName: 'PreToolUse',
           permissionDecision: 'ask',
           permissionDecisionReason:
-            'Protected-branch gate: commits and pushes to main/master/develop need approval (~/.claude/hooks/ask-git-gate.js)',
+            'Protected-branch gate: commits and pushes to main/master/develop/staging need approval (~/.claude/hooks/ask-git-gate.js)',
         },
       }),
     )

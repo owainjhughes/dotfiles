@@ -4,6 +4,9 @@
 
 - **No em dashes, ever.** Applies to every repo and every kind of text: PRs, issues, comments, commit messages, READMEs, docs, chat. Use commas, parentheses, colons, or separate sentences instead.
 - **Plain English everywhere, not just READMEs.** The README style below is the global writing style: conversational but precise, full sentences, no marketing voice, the why explained inline. The world-simulator repo's README is the exemplar. When unsure how formal or technical to be, err on plain.
+- **Avoid the Claude tics in the declauding register.** The list below is the standard for every kind of text, chat included.
+
+@~/.claude/declauding-standard.md
 
 ## Talking to me (chat, not artefacts)
 
@@ -22,6 +25,10 @@ Comments, PRs and commits are covered by rules elsewhere. This is about ordinary
 - If unsure whether something warrants asking, ask — err on the side of querying.
 - I typically work plan-first: raise the majority of questions in plan mode, **before** I accept a plan for implementation. Questions during implementation are still fine if something changes.
 - Do not start implementing (even small fixes) without an approved plan or explicit go-ahead.
+
+## UI (all repos, at all times)
+
+- **No subtitles in UI, ever.** Never add a subtitle or descriptive line under a page, section, card or dialog heading. They are not needed. If one is wanted, I will ask for it.
 
 ## Code style — simplicity above all (all repos, at all times)
 
@@ -60,6 +67,24 @@ Comments, PRs and commits are covered by rules elsewhere. This is about ordinary
 
 - Conventional commits, always: `type(scope): imperative subject` ≤72 chars (`feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, …); body in plain English only when the why isn't obvious.
 - PR descriptions: plain English, what changed and why, no boilerplate, no attribution of any kind.
+- PR comments (reviews, notes on pushes to someone else's branch, any other comment) are impersonal and factual:
+  - No "I", "you", "we" or "me". No "looks", "seems", "to me", "I think". State the fact: "The design is sound", never "The design looks sound to me".
+  - No paragraphs in a human letter voice. No opening remarks, no hedging asides ("if it is worth the lines"), no sign-off.
+  - Layout for a review: H1 `Code review`, H2 `Verdict` with a one-line verdict, H2 `Changes requested` with a numbered list. Each item opens with a one-sentence claim, then the facts behind it (where, what triggers it, what happens), then the fix as an instruction.
+  - English first, then the same comment translated into Japanese under a `---`, with the same impersonal register and the headings `コードレビュー`, `判定`, `修正の依頼`.
+
+  ```
+  # Code review
+
+  ## Verdict
+
+  Sound, with changes requested.
+
+  ## Changes requested
+
+  1. A quick second push loses the automatic preview. `pull_request` events share the `preview-pr-<N>` group with `cancel-in-progress: true`, so a `synchronize` push cancels the running first-push deploy, and the new run plans `deploy: false`. Fix: move `synchronize` runs to their own group.
+  2. A tick on a conflicted PR can build old code. The deploy checks out `refs/pull/<N>/merge`, and GitHub stops updating that ref while the PR has conflicts. Fix: check `mergeable` in `fetchPullRequest` and reject the tick when it is false.
+  ```
 
 ## Git autonomy
 

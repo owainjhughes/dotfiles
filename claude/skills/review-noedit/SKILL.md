@@ -1,6 +1,6 @@
 ---
 name: review-noedit
-description: "Read-only review. Explains the change in plain English, checks it against the user's code principles, runs a Codex review, summarises. Writes nothing."
+description: "Read-only review. Checks the change against the user's code principles, runs a Codex review, summarises. Writes nothing."
 disable-model-invocation: true
 ---
 
@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 The read-only half of the review pair. Use it on work that should not be touched, most often a colleague's open PR. Use `/review-edit` when the change is the user's to fix.
 
-Run the phases strictly in order. Create one todo per phase before starting. Phase 1 ends in a stop and the flow waits for the user. Nothing else asks.
+Run the phases strictly in order. Create one todo per phase before starting. No phase stops to ask the user anything. Do not explain the change before reviewing it.
 
 **This skill writes nothing.** No edits, no commits, no pushes, no GitHub comments, no issues. Every finding is prose in chat. If something clearly needs fixing, say so and stop. The user decides whether to run `/review-edit` or hand it back to the author.
 
@@ -39,27 +39,13 @@ git worktree add .claude/worktrees/review-<n> origin/<branch>
 
 Read every file from that path. The worktree is disposable, so say where it is in the final report and the user can delete it.
 
+Name and colour the session so the agent list shows it is a review. The name is `(Review) #N Title`: the PR number, then a short plain title, for example `(Review) #2117 Group 右腕ノート by stage`. Leave out the number when there is no PR. The colour is always `cyan` (the closest `/color` has to teal). Write the name on line one and the colour on line two of `~/.claude/session-titles/<id>.txt`, where `<id>` is `$CLAUDE_CODE_SESSION_ID`. The `session-label` mod runs `/rename` and `/color` from it when the turn ends. Never edit `$CLAUDE_JOB_DIR/state.json`, because Claude Code refuses writes to the jobs folder.
+
 Then read the change: the diff, the PR body, and the linked issue or spec it claims to implement. Read every ADR and doc the issue body cites before forming a view. An ADR may already have decided a point you are about to argue against.
 
-### 1. Explain (human gate)
+### 1. Principles pass
 
-First read the understanding knowledge base (`~/.claude/projects/<project>/memory/understanding-knowledge-base.md`). Anything listed there under Demonstrated is already his; do not explain it again, and do not define terms it shows he already uses. Explain only the delta this PR adds on top of what he knows.
-
-Teach the user what this change is, in plain English. Write as a person explaining to a colleague, not as a model producing a summary. No Claudish: no "the key insight is", no colon-hinged labels, no verbless fragments, no "not X but Y", no metaphors, no em dashes. Short sentences with real verbs. Define any term the user may not have met rather than talking around it.
-
-Cover, in this order:
-
-1. **The problem.** What was broken or missing, why it existed, who it affected.
-2. **The fix.** What the change actually does, why this approach and not the obvious alternative, what it costs.
-3. **The blast radius.** What else this touches, and what would break if it is wrong.
-
-Stay high level. Do not walk through line-level mechanics unless a piece is one of the two or three parts that really matter, or is a failure case that could bite. Going a layer too deep uninvited is the failure mode here.
-
-Then **stop and wait.** Answer whatever the user asks, however many rounds it takes. Do not quiz them, do not ask them to play anything back, and do not append to the /understand knowledge base, which is `/understand`'s job rather than this one's. Move on when they say to, or when they ask nothing.
-
-### 2. Principles pass
-
-Check the diff against the user's code contract, and nothing else. Correctness is phase 3's job, so do not duplicate it here.
+Check the diff against the user's code contract, and nothing else. Correctness is phase 2's job, so do not duplicate it here.
 
 - Defenses for cases that are vanishingly rare and whose failure is benign.
 - Speculative abstraction, indirection, and generality the current requirement does not need.
@@ -70,7 +56,7 @@ Check the diff against the user's code contract, and nothing else. Correctness i
 
 Report each finding as what it is, where it is, and the smaller version that would replace it. Judgement calls go to the user as judgement calls, not verdicts.
 
-### 3. Codex review
+### 2. Codex review
 
 A different model family reviewing is the point, so never substitute a Claude-based review.
 
@@ -86,7 +72,7 @@ Filter the findings through the same rule before reporting. Codex's sandbox is r
 
 Fix nothing.
 
-### 4. Summary
+### 3. Summary
 
 Chat only. Plain English, no jargon:
 
@@ -95,3 +81,5 @@ Chat only. Plain English, no jargon:
 - The Codex findings, worst first, with anything skipped and why.
 - The worktree path, so the user can delete it.
 - The PR's CI state as a fact, never a merge instruction.
+
+If the user later asks for the findings as a PR comment, write it in the PR comment format in `~/.claude/CLAUDE.md`. Never paste the chat summary.

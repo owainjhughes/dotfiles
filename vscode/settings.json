@@ -1,5 +1,4 @@
 {
-    "workbench.colorTheme": "Dark Modern",
     "redhat.telemetry.enabled": true,
     "claudeCode.preferredLocation": "panel",
     "workbench.startupEditor": "none",
@@ -24,5 +23,7 @@
     ],
     "explorer.confirmDragAndDrop": false,
     "google.cloud.region": "asia-northeast1",
-    "jupyter.jupyterLaunchTimeout": 300000
+    "jupyter.jupyterLaunchTimeout": 300000,
+    "workbench.colorTheme": "Dark Modern",
+    "aiPair.speed": 3
 }

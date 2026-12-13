@@ -7,7 +7,8 @@ const path = require('path')
 const HOME = os.homedir()
 const ALLOWED_ROOTS = [].map(normalize)
 
-const ALWAYS_ALLOWED = new Set(['/dev/null'])
+// The draw.io CLI renders diagram exports; allowing the exe alone keeps the rest of AppData blocked.
+const ALWAYS_ALLOWED = new Set(['/dev/null', normalize(path.join(HOME, 'AppData/Local/Programs/draw.io/draw.io.exe'))])
 
 function normalize(p) {
   let s = p.replace(/\\/g, '/')
@@ -35,8 +36,8 @@ function outsidePaths(command, cwd) {
   const tokens = command.split(/[\s;|&<>()'"=`,]+/).filter(Boolean)
   const found = []
   for (const raw of tokens) {
-    if (ALWAYS_ALLOWED.has(raw)) continue
     const token = expandHome(raw)
+    if (ALWAYS_ALLOWED.has(raw) || ALWAYS_ALLOWED.has(normalize(token))) continue
     if (ABSOLUTE.test(token)) {
       if (!isInside(token)) found.push(raw)
     } else if (/^\.\.([\\/]|$)/.test(token) && cwd) {

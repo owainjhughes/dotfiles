@@ -1,6 +1,6 @@
 ---
 name: minor
-description: "Small fixes: implement the change, then sweep out unnecessary comments and simplify what changed. No gates, no verify, no commit."
+description: "Small fixes: implement the change, sweep out unnecessary comments, simplify what changed, then commit, push, PR, wait for CI and do bookkeeping. No gates, no local verify."
 disable-model-invocation: true
 ---
 
@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 The lightweight counterpart to /implement, for a small change. Often a follow-up after a long /implement session, sometimes just a one-off tweak. The point of the flow is that the change lands clean even when it is tiny: no comments that should not be there, no complexity the fix did not need.
 
-Two phases, in order. The second one never gets skipped, however small the change.
+Six phases, in order. The second one never gets skipped, however small the change.
 
 Branch-agnostic. Run wherever the session already is, whether that is main, develop, or a feature branch. Never create a branch or a worktree.
 
@@ -35,8 +35,22 @@ Then apply the user's contract to every survivor:
 
 Flag genuine judgement calls to the user rather than deciding them.
 
+### 3. Commit and push
+Invoking `/minor` authorizes this; do not ask. Stage exactly the files touched in phases 1-2 (never `git add -A`; other uncommitted work and `*.local.md` stay out). Conventional-commit subject, body in English then Japanese, no attribution. Then `git push`.
+
+Only on a feature branch. On main, master, staging or develop, commit nothing: stop and say the change is left in the working tree, because those branches take changes only through a PR. Phases 4-6 are skipped too.
+
+### 4. PR
+If the branch has no PR, open one: `gh pr create --base develop --assignee @me`, body in the pr-description-format memory's shape (English then Japanese, Screenshots / Demo kept once, no attribution), `Closes #n` for any linked issue. If the branch already has a PR, the push updated it; edit the body only when the change alters what the PR says it does (a behaviour line, a Concern that is now resolved).
+
+### 5. CI
+Wait with one background `gh pr checks <n> --watch --fail-fast`. No loops, no sleeps. On red, read `gh run view <run-id> --log-failed`, fix causes in this change, commit, push and wait again. A flaky-looking failure gets one `gh run rerun <run-id> --failed`. Red that is already red on develop, or needs a decision or access, goes to the user with the job, log line and cause. Stop after three fix pushes and report what is still red.
+
+### 6. Bookkeeping
+Confirm any linked issue is In progress on every board it sits on (ids in the issue-in-progress-on-board memory); never set Done. Comment on an issue only if the change diverged from what it describes. Never file a follow-up issue; offer it in the report and file only on a yes.
+
 ## Out of scope
-No lint, no type-check, no tests, no Codex review, no commit, no push, no PR. The change is left in the working tree for the user to check and commit.
+No lint, no type-check, no local tests, no Codex review. CI is the only check.
 
 ## Completion
-Report in plain English: what changed, and what the cleanup pass removed or flagged. Close by saying that nothing was verified or committed.
+Report in plain English: what changed, what the cleanup pass removed or flagged, the commit hash pushed, the PR link and the CI result, and any bookkeeping done. Never say how or when to merge.

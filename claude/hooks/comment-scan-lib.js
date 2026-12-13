@@ -90,4 +90,4 @@ function collect(cwd) {
   return { root, lines: found }
 }
 
-module.exports = { collect }
+module.exports = { collect, markersFor }

@@ -1,10 +1,12 @@
-﻿davidanson.vscode-markdownlint
+﻿anthropic.claude-code
+davidanson.vscode-markdownlint
 ecmel.vscode-html-css
 github.vscode-github-actions
 golang.go
 googlecloudtools.datacloud
 hashicorp.terraform
 ipedrazas.kubernetes-snippets
+michalstrba.ai-pair
 ms-azuretools.vscode-containers
 ms-azuretools.vscode-docker
 ms-dotnettools.vscode-dotnet-runtime

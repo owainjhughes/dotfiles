@@ -30,3 +30,8 @@ Otherwise, to get a sense of where they're at, proactively have them restate the
 Check understanding with open-ended questions in plain chat: ask them to explain a mechanism back, predict what happens in a concrete scenario, or say what would break if a decision were reversed. Never use multiple-choice quizzes. Past attempts failed because the correct option was always the longest and most detailed, and the distractors were throwaway answers nobody would pick, so the quiz tested nothing. Show them code or have them use the debugger if necessary!
 
 **Goal:** the session should not end until you've verified that the human has demonstrated that they understood everything on your list.
+
+**Diagrams are welcome.** When the shape of a change is spatial (before/after wiring, who calls whom, where a boundary moved), draw it with the `drawio-skill` and export a PNG rather than describing it in prose. Match the repo's existing diagram style.
+
+**Walk through real code, then quiz on different real code.** Show the lines that matter and explain them; then show a *different* piece of code that uses the same idea in a new way and ask what it does. Never quiz on a near-copy of what was just shown (same shape, different string or variable name); that tests nothing. Pick a piece where the idea has to be applied, not recognised.
+Both of the above are for backend and infra topics. Frontend changes need neither diagrams nor code walkthroughs; stay at what exists and why.

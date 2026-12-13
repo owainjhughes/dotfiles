@@ -1,14 +1,14 @@
 ---
 name: review-edit
-description: "The user's full review flow for a change someone else wrote. Explains it in plain English, finishes the bookkeeping the author skipped, simplifies, Codex review, verify, flywheel, push."
+description: "The user's full review flow for a change someone else wrote. Finishes the bookkeeping the author skipped, simplifies, Codex review, verify, flywheel, push."
 disable-model-invocation: true
 ---
 
 # /review-edit
 
-The review counterpart to `/implement`. Where `/implement` builds a change and hands it over, this one picks up a change that already exists, teaches the user what it is, and leaves it in the state the author should have left it in.
+The review counterpart to `/implement`. Where `/implement` builds a change and hands it over, this one picks up a change that already exists and leaves it in the state the author should have left it in.
 
-Run the phases strictly in order. Create one todo per phase before starting. A phase begins only when the previous one is complete. Never skip or reorder. The only human gate is phase 1, where the flow stops for the user's questions. Phases 2-8 run without asking. Stop mid-flow only for that, genuine scope changes, or destructive actions.
+Run the phases strictly in order. Create one todo per phase before starting. A phase begins only when the previous one is complete. Never skip or reorder. There is no human gate, and every phase runs without asking. Do not explain the change before reviewing it. Stop mid-flow only for genuine scope changes or destructive actions.
 
 Use `/review-noedit` instead when the change should not be touched.
 
@@ -21,7 +21,7 @@ Where a phase seems to instruct one of these, the rule wins. Do not reason your 
 3. **Native tools for anything touching files.** Read / Grep / Glob to read and search, Edit / Write to change. Never `grep`, `cat`, `sed`, `find`, `ls`, `rm`, heredocs or scripts through Bash, because each one costs the user a permission prompt.
 4. **One plain command per Bash call.** No `cd … &&` prefix (the cwd persists), no `&&` chains, no pipes into `jq`/`node -e`, no `until`/`while` polling loops. Compound commands get flagged for approval every time, and in a worktree session the guard rejects them outright. Never poll CI in a loop.
 5. **Subagents inherit rules 3 and 4.** Say so in their prompt, or they will flood the user with prompts.
-6. **Ask before spawning subagents for anything the flow does not explicitly require.** Phase 4 names its own; nothing else needs one.
+6. **Ask before spawning subagents for anything the flow does not explicitly require.** Phase 3 names its own; nothing else needs one.
 
 ## Phases
 
@@ -32,7 +32,7 @@ Resolve what is under review from the argument.
 - `/review-edit 1586` reviews that PR. Run `gh pr view 1586` for the branch, title, body, linked issues and CI state.
 - `/review-edit` with no argument reviews the current branch against `origin/develop`.
 
-Always work in a worktree, never the user's main checkout, and check out the real branch rather than a detached copy, because phase 7 pushes it.
+Always work in a worktree, never the user's main checkout, and check out the real branch rather than a detached copy, because phase 6 pushes it.
 
 ```
 git fetch origin <branch>
@@ -43,23 +43,11 @@ If the local branch already exists that fails; use `git worktree add .claude/wor
 
 Start dependency install in the background and read every file from the worktree path.
 
+Name and colour the session so the agent list shows it is a review. The name is `(Review) #N Title`: the PR number, then a short plain title, for example `(Review) #2117 Group 右腕ノート by stage`. The colour is always `cyan` (the closest `/color` has to teal). Write the name on line one and the colour on line two of `~/.claude/session-titles/<id>.txt`, where `<id>` is `$CLAUDE_CODE_SESSION_ID`. The `session-label` mod runs `/rename` and `/color` from it when the turn ends. Never edit `$CLAUDE_JOB_DIR/state.json`, because Claude Code refuses writes to the jobs folder.
+
 Then read the change before forming any view: the diff, the PR body, the linked issue or spec, and every ADR and doc that issue body cites. An ADR may already have decided a point you are about to argue against.
 
-### 1. Explain (human gate)
-
-Teach the user what this change is, in plain English. Write as a person explaining to a colleague, not as a model producing a summary. No Claudish: no "the key insight is", no colon-hinged labels, no verbless fragments, no "not X but Y", no metaphors, no em dashes. Short sentences with real verbs. Define any term the user may not have met rather than talking around it.
-
-Cover, in this order:
-
-1. **The problem.** What was broken or missing, why it existed, who it affected.
-2. **The fix.** What the change actually does, why this approach and not the obvious alternative, what it costs.
-3. **The blast radius.** What else this touches, and what would break if it is wrong.
-
-Stay high level. Do not walk through line-level mechanics unless a piece is one of the two or three parts that really matter, or is a failure case that could bite. Going a layer too deep uninvited is the failure mode here.
-
-Then **stop and wait.** Answer whatever the user asks, however many rounds it takes. Do not quiz them, do not ask them to play anything back, and do not append to the /understand knowledge base, which is `/understand`'s job rather than this one's. Move on when they say to, or when they ask nothing.
-
-### 2. Bookkeeping the author skipped
+### 1. Bookkeeping the author skipped
 
 Finish what the change should have come with. Fix each of these directly; do not produce a list for the user to work through.
 
@@ -78,7 +66,7 @@ Repo side. Update the documentation this change made wrong or incomplete, and no
 
 Write no new docs. Docs are fixed here so they get simplified, Codex-reviewed and verified along with the code.
 
-### 3. Simplify and comment pass
+### 2. Simplify and comment pass
 
 Invoke the `simplify` skill on the full branch diff. Then apply the user's contract to every survivor:
 
@@ -90,7 +78,7 @@ Invoke the `simplify` skill on the full branch diff. Then apply the user's contr
 
 Flag genuine judgement calls to the user rather than deciding them.
 
-### 4. Codex review (adversarial gate)
+### 3. Codex review (adversarial gate)
 
 The review must be done by Codex. A different model family reviewing is the entire point, so never substitute a Claude-based review (no /code-review, no ultra).
 
@@ -104,7 +92,9 @@ Frame the focus text as: flag real bugs and spec mismatches against the linked i
 
 Filter findings through the same rule before acting. Fix confirmed real issues. Report defensive-coding suggestions to the user as "Codex suggested X, skipping because Y". Codex's sandbox is read-only and cannot create Vitest temp dirs, so "run the tests in a writable environment" is not a finding.
 
-### 5. Verify (machine gate)
+If Codex fails on a usage or credit limit, never wait for the reset and never ask. Use any findings it produced before stopping, note "Codex review incomplete: out of credits" in the report and the PR's Notes for Reviewer, and move on to the next phase.
+
+### 4. Verify (machine gate)
 
 Run the repo's full verify (lint + type-check + test). Run it ONCE, here, not per-phase. It sits after Codex so a single run covers both the simplify pass and the Codex fixes.
 
@@ -112,7 +102,7 @@ On Windows run the three checks as separate commands rather than `verify.sh`, wh
 
 Fix failures autonomously and re-run until green.
 
-### 6. Flywheel check
+### 5. Flywheel check
 
 Did this review surface a correction or failure that is a repeating class? If yes, route it per the `harness-flywheel` skill and PROPOSE the fixation to the user in chat. They decide.
 
@@ -120,13 +110,13 @@ Did this review surface a correction or failure that is a repeating class? If ye
 
 The bar is high and most runs should produce zero. If nothing is a genuinely repeating class, say so in one line and move on.
 
-### 7. Commit and push
+### 6. Commit and push
 
 Stage files explicitly, never `git add -A`. One conventional commit covering the review pass (`chore(review): …`, or `fix(...)` / `docs(...)` if that describes it better), with no attribution footer of any kind. Push to the branch under review.
 
 This flow pushes to a branch the user may not own. That is the user's standing decision for `/review-edit`, so do not re-ask it. Never push to `main`, `staging` or `develop`, never force-push, never merge.
 
-### 8. Report
+### 7. Report
 
 Chat only. Plain English, no jargon:
 
@@ -138,6 +128,8 @@ Chat only. Plain English, no jargon:
 - The flywheel proposal, if there is one, and that it has not been filed.
 - The worktree path, the commit, and the PR's CI state as a fact.
 
-Report done only when verify is green, Codex findings are resolved or explicitly skipped with reasons, and the branch is pushed.
+Report done only when verify is green, Codex findings are resolved or explicitly skipped with reasons (or Codex is reported as out of credits), and the branch is pushed.
+
+Any PR comment this flow posts, including the note on a push to someone else's branch, follows the PR comment format in `~/.claude/CLAUDE.md`.
 
 **Never tell the user how or when to merge.** No merge command, no "once CI is green, run…", no reminder that merging is their call. State the PR's status and stop.

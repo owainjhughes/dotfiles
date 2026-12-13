@@ -3,8 +3,26 @@
     "commit": "",
     "pr": ""
   },
+  "permissions": {
+    "allow": [
+      "$defaults",
+      "Writing the current session's own title file under ~/.claude/session-titles/<session_id>.txt, which ~/.claude/hooks/session-title.js turns into the session name"
+    ]
+  },
   "hooks": {
     "PreToolUse": [
+      {
+        "matcher": "Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$HOME/.claude/hooks/agent-model-gate.js\"",
+            "timeout": 10,
+            "onFailure": "block",
+            "statusMessage": "Checking the subagent runs on Sonnet or Haiku..."
+          }
+        ]
+      },
       {
         "matcher": "Bash|Edit|Write|NotebookEdit",
         "hooks": [
@@ -28,6 +46,30 @@
         ]
       },
       {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$HOME/.claude/hooks/pr-gate.js\"",
+            "timeout": 10,
+            "onFailure": "block",
+            "statusMessage": "Checking for pull request creation..."
+          },
+          {
+            "type": "command",
+            "command": "node \"$HOME/.claude/hooks/shell-delete-guard.js\"",
+            "timeout": 10,
+            "statusMessage": "Checking for dangerous deletes and nested shells..."
+          },
+          {
+            "type": "command",
+            "command": "node \"$HOME/.claude/hooks/script-delete-guard.js\"",
+            "timeout": 10,
+            "statusMessage": "Checking script code for dangerous deletes..."
+          }
+        ]
+      },
+      {
         "matcher": "Edit|Write|NotebookEdit",
         "hooks": [
           {
@@ -35,6 +77,17 @@
             "command": "node \"$HOME/.claude/hooks/session-lock.js\"",
             "timeout": 10,
             "statusMessage": "Checking the checkout's session lock..."
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|PowerShell|Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$HOME/.claude/hooks/declaude-gate.js\"",
+            "timeout": 20,
+            "statusMessage": "Linting prose and comments for Claude tics..."
           }
         ]
       }
@@ -75,6 +128,11 @@
             "type": "command",
             "command": "node \"$HOME/.claude/hooks/herdr-pane-title.js\"",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "node \"$HOME/.claude/hooks/session-title.js\"",
+            "timeout": 10
           }
         ]
       }
@@ -103,6 +161,11 @@
             "type": "command",
             "command": "node \"$HOME/.claude/hooks/comment-baseline.js\"",
             "timeout": 15
+          },
+          {
+            "type": "command",
+            "command": "node \"$HOME/.claude/hooks/session-title.js\"",
+            "timeout": 10
           }
         ]
       }
@@ -112,14 +175,13 @@
   "enabledPlugins": {
     "superpowers@claude-plugins-official": true,
     "terraform@claude-plugins-official": false,
-    "deploy-on-aws@claude-plugins-official": true,
-    "pydantic-ai@claude-plugins-official": true,
-    "neon@claude-plugins-official": true,
-    "resend@claude-plugins-official": true,
-    "redis-development@claude-plugins-official": true,
+    "resend@claude-plugins-official": false,
+    "redis-development@claude-plugins-official": false,
     "sentry-cli@claude-plugins-official": true,
     "codex@openai-codex": true,
-    "dak@data-agent-kit-starter-pack-marketplace": true
+    "dak@data-agent-kit-starter-pack-marketplace": false,
+    "vercel@anthropic-plugin-directory": true,
+    "session-label@local": true
   },
   "extraKnownMarketplaces": {
     "openai-codex": {
@@ -133,11 +195,26 @@
         "source": "git",
         "url": "https://github.com/gemini-cli-extensions/data-agent-kit-starter-pack.git"
       }
+    },
+    "cc-stretch": {
+      "source": {
+        "source": "github",
+        "repo": "pro-vi/cc-stretch"
+      }
+    },
+    "local": {
+      "source": {
+        "source": "directory",
+        "path": "C:\\Users\\owain\\.claude\\local-marketplace"
+      }
     }
   },
   "effortLevel": "high",
   "modelSettings": {
     "claude-fable-5": {
+      "effortLevel": "high"
+    },
+    "claude-opus-5-5": {
       "effortLevel": "high"
     }
   },
