@@ -56,7 +56,8 @@ codex     # log in on first run
 | `claude/hooks/pr-gate.js` | `~\.claude\hooks\` | Denies pull request creation unless the user typed `/implement` or `/incident` in the session |
 | `claude/hooks/shell-delete-guard.js`, `script-delete-guard.js` | `~\.claude\hooks\` | Check shell commands and script code for dangerous deletes and nested shells |
 | `claude/hooks/session-title.js` | `~\.claude\hooks\` | Sets the session name from `~\.claude\session-titles\<session_id>.txt` |
-| `claude/hooks/declaude-gate.js` | `~\.claude\hooks\` | Runs the declauding linter on prose and comments before they ship. The hook reads the linter from `c:/installers/declauding`, which install does not fetch |
+| `claude/hooks/declaude-gate.js` | `~\.claude\hooks\` | Runs the declauding linter on prose and comments before they ship. The hook reads the linter from `c:/installers/declauding` |
+| `declauding/` | `C:\installers\declauding\` | The declauding skill: the linter scripts and the register of writing tics that the declaude gate runs. `install.sh` does not copy it, because the hook reads a Windows path |
 | `claude/local-marketplace/` | `~\.claude\local-marketplace\` | Local plugin marketplace that holds the `session-label` plugin. `settings.json` and `codex/config.toml` point at it by absolute path |
 | `claude/skills/` | `~\.claude\skills\<name>\` | Skills written here and shipped with the repo (`implement`, `understand`, `bro`, `deliver`, `flywheel-review`, `minor`, `review-edit`, `review-noedit`, `daily-summary`, `dry-search`, `incident`, `socratic-tutor`) |
 | `codex/AGENTS.md` | `~\.codex\AGENTS.md` | Codex instructions that mirror the Claude policies |
