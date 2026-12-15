@@ -80,7 +80,7 @@ if ($Export) {
     }
 
     Copy-Item "$HOME\.claude\local-marketplace" "$Repo\claude" -Recurse -Force
-    Copy-Item 'C:\installers\declauding' $Repo -Recurse -Force
+    Copy-Item 'C:\installers\declauding\declauding' "$Repo\claude" -Recurse -Force
 
     New-Item -ItemType Directory -Force "$Repo\vscode" | Out-Null
     code --list-extensions | Out-File "$Repo\vscode\extensions.txt" -Encoding utf8
@@ -123,8 +123,8 @@ foreach ($name in $VendoredSkills) {
 }
 
 Copy-Item "$Repo\claude\local-marketplace" "$HOME\.claude" -Recurse -Force
-New-Item -ItemType Directory -Force 'C:\installers' | Out-Null
-Copy-Item "$Repo\declauding" 'C:\installers' -Recurse -Force
+New-Item -ItemType Directory -Force 'C:\installers\declauding' | Out-Null
+Copy-Item "$Repo\claude\declauding" 'C:\installers\declauding' -Recurse -Force
 
 # Third-party skills: seed the lock, then reinstall each source repo globally.
 Copy-Into "$Repo\agents\skill-lock.json" "$HOME\.agents\.skill-lock.json"
